@@ -1,31 +1,30 @@
+#insert necessary packages
 install.packages('tidyverse')
 library(tidyverse)
 
+#rename datasets
 daily_activity <- dailyActivity_merged
 hourly_steps <- hourlySteps_merged
 sleep_day <- sleepDay_merged
 weight_log <- weightLogInfo_merged
 
+#clean data
 colnames(daily_activity)
-
 daily_activity <- daily_activity %>%
   mutate(activity_date = mdy(ActivityDate)) %>%
   distinct()
 
 colnames(sleep_day)
-
 sleep_day <- sleep_day %>%
   mutate(sleep_day = mdy_hms(SleepDay)) %>%
   distinct()
 
 colnames(weight_log)
-
 weight_log <- weight_log %>%
   mutate(date = mdy_hms(Date)) %>%
   distinct()
 
 colnames(hourly_steps)
-
 hourly_steps <- hourly_steps %>%
   mutate(
     activity_hour = parse_date_time(ActivityHour, orders = "mdY IMS p"),
@@ -36,6 +35,7 @@ hourly_steps <- hourly_steps %>%
 glimpse(hourly_steps)
 head(hourly_steps$activity_hour)
 
+#Summarise insights
 daily_activity %>%
   summarise(
     avg_steps = mean(TotalSteps, na.rm=TRUE),
@@ -65,6 +65,7 @@ hourly_steps %>%
   summarise(avg_steps = mean(StepTotal, na.rm=TRUE)) %>%
   arrange(hour)
 
+#Visualisation
 ggplot(daily_activity, aes(x=TotalSteps, y=Calories)) +
   geom_point(alpha=0.4, color="steelblue") +
   geom_smooth(method="lm", se=FALSE, color="red") +
@@ -104,4 +105,5 @@ sleep_day %>%
   ggplot(aes(x=date, y=hours_asleep)) +
   geom_line(color="darkgreen") +
   labs(title="Sleep Duration Over Time", x="Date", y="Hours Asleep")
+
 
